@@ -2,6 +2,7 @@ use std::collections::{HashMap, HashSet};
 use std::path::Path;
 
 use crate::calculator::ProductionPlan;
+use crate::embedded_resources::load_machine_ref_bytes;
 use crate::parse_docs::Recipe;
 use crate::sbp_format::{
     BinaryReader, BinaryWriter, BlueprintFile, BlueprintObjectBody, BlueprintObjectHeader,
@@ -424,9 +425,7 @@ pub fn tile_from_template(
             recipe.building_name, recipe.building_class
         )
     })?;
-    let tpl_path = machine_ref_dir.join(tpl_name);
-    let tpl_bytes = std::fs::read(&tpl_path)
-        .map_err(|e| format!("Template not found {}: {}", tpl_path.display(), e))?;
+    let tpl_bytes = load_machine_ref_bytes(machine_ref_dir, tpl_name)?;
     let tpl_bp = BlueprintFile::from_bytes(&tpl_bytes)?;
 
     let (axis, stubs) = find_stub_info(&tpl_bp);

@@ -1,6 +1,7 @@
 use std::path::Path;
 use std::sync::OnceLock;
 
+use crate::embedded_resources::load_machine_ref_bytes;
 use crate::sbp_format::{BinaryWriter, BlueprintFile, PropertyTag, PropertyTypeNode};
 
 #[derive(Clone)]
@@ -19,9 +20,7 @@ pub fn init_template_meta(machine_ref_dir: &Path) -> Result<&'static TemplateMet
     if let Some(m) = TEMPLATE_CACHE.get() {
         return Ok(m);
     }
-    let smelter_path = machine_ref_dir.join("Smelter_ref.sbp");
-    let data = std::fs::read(&smelter_path)
-        .map_err(|e| format!("Failed to read {}: {}", smelter_path.display(), e))?;
+    let data = load_machine_ref_bytes(machine_ref_dir, "Smelter_ref.sbp")?;
     let bp = BlueprintFile::from_bytes(&data)?;
     let mut built_by = Vec::new();
     let mut customization_data = Vec::new();

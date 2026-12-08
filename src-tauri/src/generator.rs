@@ -4,6 +4,7 @@ use std::path::{Path, PathBuf};
 
 use crate::calculator::{compute_production_plan, ProductionPlan};
 use crate::config_store::find_blueprints_root;
+use crate::embedded_resources::load_machine_ref_bytes;
 use crate::parse_docs::{Metadata, Recipe};
 use crate::power_recipes::get_power_recipes;
 use crate::sbp_format::{
@@ -37,8 +38,7 @@ pub fn apply_foundation_layer(
 ) -> Result<BlueprintFile, String> {
     let fname = foundation_template_file(style_key)
         .ok_or_else(|| format!("Unknown foundation style: {}", style_key))?;
-    let tpl_bytes = std::fs::read(machine_ref_dir.join(fname))
-        .map_err(|e| format!("Failed to read foundation template {}: {}", fname, e))?;
+    let tpl_bytes = load_machine_ref_bytes(machine_ref_dir, fname)?;
     let tpl = BlueprintFile::from_bytes(&tpl_bytes)?;
     let f_hdr_tpl = tpl.headers[0].clone();
     let f_body_tpl = tpl.bodies[0].clone();
@@ -349,10 +349,7 @@ pub fn generate_multi_level_blueprint(
         "ficsit"
     };
     let fname = foundation_template_file(style).unwrap();
-    let f_tpl = BlueprintFile::from_bytes(
-        &std::fs::read(machine_ref_dir.join(fname))
-            .map_err(|e| format!("Failed to read {}: {}", fname, e))?,
-    )?;
+    let f_tpl = BlueprintFile::from_bytes(&load_machine_ref_bytes(machine_ref_dir, fname)?)?;
     let f_hdr_tpl = f_tpl.headers[0].clone();
     let f_body_tpl = f_tpl.bodies[0].clone();
 

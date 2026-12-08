@@ -1,4 +1,4 @@
-name: Release Windows EXE
+name: Release Windows Portable EXE
 
 on:
   push:
@@ -31,26 +31,17 @@ jobs:
       - name: Install Tauri CLI
         run: cargo install tauri-cli --version "^2" --locked
 
-      - name: Build Tauri Windows EXE & Installer
+      - name: Build Portable Windows EXE
         working-directory: src-tauri
-        run: cargo tauri build
+        run: cargo tauri build --no-bundle
 
-      - name: Prepare portable ZIP
+      - name: Stage Portable EXE
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force release-assets | Out-Null
-          $exe = "src-tauri\target\release\satisfactory-blueprint-maker.exe"
-          Copy-Item $exe "release-assets\SatisfactoryBlueprintMaker.exe"
-          $portable = "release-assets\portable"
-          New-Item -ItemType Directory -Force $portable | Out-Null
-          Copy-Item $exe "$portable\SatisfactoryBlueprintMaker.exe"
-          Copy-Item -Recurse "resources" "$portable\resources"
-          Compress-Archive -Path "$portable\*" -DestinationPath "release-assets\SatisfactoryBlueprintMaker-Windows-Portable.zip"
-          Get-ChildItem "src-tauri\target\release\bundle\nsis\*.exe" -ErrorAction SilentlyContinue | Copy-Item -Destination "release-assets\"
+          Copy-Item "src-tauri\target\release\satisfactory-blueprint-maker.exe" "release-assets\SatisfactoryBlueprintMaker.exe"
 
-      - name: Upload Release Assets
+      - name: Upload Release Asset
         uses: softprops/action-gh-release@v2
         with:
-          files: |
-            release-assets/*.exe
-            release-assets/*.zip
+          files: release-assets/SatisfactoryBlueprintMaker.exe

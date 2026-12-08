@@ -1,5 +1,6 @@
 pub mod calculator;
 pub mod config_store;
+pub mod embedded_resources;
 pub mod generator;
 pub mod parse_docs;
 pub mod power_recipes;
@@ -61,6 +62,11 @@ fn load_or_init_metadata(data_dir: &PathBuf, resources_dir: &PathBuf) -> (Metada
                 return (meta, false);
             }
         }
+    }
+
+    if let Ok(mut meta) = serde_json::from_str::<Metadata>(embedded_resources::BUNDLED_METADATA_JSON) {
+        meta.recipes.extend(get_power_recipes());
+        return (meta, false);
     }
 
     (
