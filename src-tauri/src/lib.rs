@@ -432,6 +432,36 @@ mod tests {
         assert!(gen_res.validation.ok);
         assert!(PathBuf::from(&gen_res.sbp_path).is_file());
         assert!(PathBuf::from(&gen_res.sbpcfg_path).is_file());
+
+        // Verify AI Expansion Server (Quantum Encoder, 5 machines) passes validation
+        let ai_rec = meta
+            .recipes
+            .iter()
+            .find(|r| r.name == "AI Expansion Server")
+            .unwrap();
+        let ai_res = generate_blueprint(
+            &machine_ref,
+            &out_dir,
+            &meta,
+            &GenerateParams {
+                recipe_class: ai_rec.class_name.clone(),
+                blueprint_name: "AIExpansionTest".to_string(),
+                mode: "machines".to_string(),
+                target_output_per_min: None,
+                machine_count: Some(5),
+                clock_speed_pct: 100.0,
+                reverse_inputs: false,
+                reverse_outputs: false,
+                linear_overclock: false,
+                max_belt_tier: None,
+                max_pipe_tier: None,
+                foundation_style: Some("ficsit".to_string()),
+                lanes: 1,
+            },
+        )
+        .unwrap();
+        assert!(ai_res.validation.ok);
+
         let _ = std::fs::remove_dir_all(&out_dir);
     }
 }

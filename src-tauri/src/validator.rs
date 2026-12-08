@@ -17,7 +17,7 @@ pub fn building_half_extents(cls_name: &str) -> Option<[f32; 3]> {
         "Build_Blender_C" => Some([890.0, 790.0, 750.0]),
         "Build_HadronCollider_C" => Some([1190.0, 1550.0, 1600.0]),
         "Build_Converter_C" => Some([790.0, 790.0, 900.0]),
-        "Build_QuantumEncoder_C" => Some([1090.0, 2490.0, 1200.0]),
+        "Build_QuantumEncoder_C" => Some([1090.0, 2050.0, 1200.0]),
         "Build_ConveyorAttachmentSplitter_C" => Some([95.0, 95.0, 95.0]),
         "Build_ConveyorAttachmentMerger_C" => Some([95.0, 95.0, 95.0]),
         "Build_PipelineJunction_Cross_C" => Some([95.0, 95.0, 95.0]),
