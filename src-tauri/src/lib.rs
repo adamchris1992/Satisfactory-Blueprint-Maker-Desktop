@@ -433,34 +433,53 @@ mod tests {
         assert!(PathBuf::from(&gen_res.sbp_path).is_file());
         assert!(PathBuf::from(&gen_res.sbpcfg_path).is_file());
 
-        // Verify AI Expansion Server (Quantum Encoder, 5 machines) passes validation
-        let ai_rec = meta
-            .recipes
-            .iter()
-            .find(|r| r.name == "AI Expansion Server")
-            .unwrap();
-        let ai_res = generate_blueprint(
-            &machine_ref,
-            &out_dir,
-            &meta,
-            &GenerateParams {
-                recipe_class: ai_rec.class_name.clone(),
-                blueprint_name: "AIExpansionTest".to_string(),
-                mode: "machines".to_string(),
-                target_output_per_min: None,
-                machine_count: Some(5),
-                clock_speed_pct: 100.0,
-                reverse_inputs: false,
-                reverse_outputs: false,
-                linear_overclock: false,
-                max_belt_tier: None,
-                max_pipe_tier: None,
-                foundation_style: Some("ficsit".to_string()),
-                lanes: 1,
-            },
-        )
-        .unwrap();
-        assert!(ai_res.validation.ok);
+        // Verify every supported building class (all 11 factory machines + 4 power generators)
+        let test_buildings = [
+            "Build_SmelterMk1_C",
+            "Build_ConstructorMk1_C",
+            "Build_FoundryMk1_C",
+            "Build_AssemblerMk1_C",
+            "Build_ManufacturerMk1_C",
+            "Build_Packager_C",
+            "Build_OilRefinery_C",
+            "Build_Blender_C",
+            "Build_HadronCollider_C",
+            "Build_Converter_C",
+            "Build_QuantumEncoder_C",
+            "Build_GeneratorBiomass_Automated_C",
+            "Build_GeneratorCoal_C",
+            "Build_GeneratorFuel_C",
+            "Build_GeneratorNuclear_C",
+        ];
+        for b_cls in test_buildings {
+            let rec = meta
+                .recipes
+                .iter()
+                .find(|r| r.building_class == b_cls)
+                .unwrap_or_else(|| panic!("No recipe found for {}", b_cls));
+            let res = generate_blueprint(
+                &machine_ref,
+                &out_dir,
+                &meta,
+                &GenerateParams {
+                    recipe_class: rec.class_name.clone(),
+                    blueprint_name: format!("Test_{}", b_cls),
+                    mode: "machines".to_string(),
+                    target_output_per_min: None,
+                    machine_count: Some(3),
+                    clock_speed_pct: 100.0,
+                    reverse_inputs: false,
+                    reverse_outputs: false,
+                    linear_overclock: false,
+                    max_belt_tier: None,
+                    max_pipe_tier: None,
+                    foundation_style: Some("ficsit".to_string()),
+                    lanes: 1,
+                },
+            )
+            .unwrap_or_else(|e| panic!("{} ({}) failed: {}", b_cls, rec.name, e));
+            assert!(res.validation.ok, "{} validation failed", b_cls);
+        }
 
         let _ = std::fs::remove_dir_all(&out_dir);
     }

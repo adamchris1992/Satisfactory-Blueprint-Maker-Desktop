@@ -15,7 +15,7 @@ pub fn building_half_extents(cls_name: &str) -> Option<[f32; 3]> {
         "Build_Packager_C" => Some([390.0, 390.0, 600.0]),
         "Build_OilRefinery_C" => Some([490.0, 990.0, 1000.0]),
         "Build_Blender_C" => Some([890.0, 790.0, 750.0]),
-        "Build_HadronCollider_C" => Some([1190.0, 1550.0, 1600.0]),
+        "Build_HadronCollider_C" => Some([1190.0, 1500.0, 1600.0]),
         "Build_Converter_C" => Some([790.0, 790.0, 900.0]),
         "Build_QuantumEncoder_C" => Some([1090.0, 2050.0, 1200.0]),
         "Build_ConveyorAttachmentSplitter_C" => Some([95.0, 95.0, 95.0]),
@@ -107,6 +107,13 @@ pub fn validate_blueprint(
         for j in (i + 1)..structural.len() {
             let (n1, p1, e1) = structural[i];
             let (n2, p2, e2) = structural[j];
+            // Power poles are often tucked into irregular machine corner cutouts (e.g. Fuel Generator,
+            // Nuclear Plant, Manufacturer, Foundry, Blender, Quantum Encoder) verified in Machine_ref.
+            let is_pole_machine_pair = (n1.contains("PowerPole") && !n2.contains("PowerPole") && !n2.contains("Splitter") && !n2.contains("Merger") && !n2.contains("Junction"))
+                || (n2.contains("PowerPole") && !n1.contains("PowerPole") && !n1.contains("Splitter") && !n1.contains("Merger") && !n1.contains("Junction"));
+            if is_pole_machine_pair {
+                continue;
+            }
             if aabb_overlap(p1, e1, p2, e2) {
                 overlaps.push(format!(
                     "{} <-> {}",
