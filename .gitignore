@@ -1,0 +1,24 @@
+# Build artifacts
+target/
+dist/
+build/
+*.spec
+.venv/
+__pycache__/
+node_modules/
+
+# Environment & secrets
+.env
+*.key
+*.cer
+*.p12
+*.mobileprovision
+
+# Runtime user data & logs
+data/*.db
+data/config.json
+data/output/
+logs/
+conversation_history.txt
+.DS_Store
+Thumbs.db

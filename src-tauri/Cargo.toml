@@ -1,0 +1,22 @@
+[package]
+name = "satisfactory-blueprint-maker"
+version = "1.0.0"
+description = "Procedural Satisfactory Blueprint Generator"
+authors = ["Kit"]
+edition = "2021"
+
+[lib]
+name = "satisfactory_blueprint_maker_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+flate2 = "1"
+regex = "1"
+rfd = "0.15"
+tokio = { version = "1", features = ["rt-multi-thread"] }

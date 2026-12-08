@@ -1,0 +1,37 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Satisfactory Blueprint Maker",
+  "version": "1.0.0",
+  "identifier": "com.satisfactory.blueprintmaker",
+  "build": {
+    "frontendDist": "../ui"
+  },
+  "app": {
+    "withGlobalTauri": true,
+    "windows": [
+      {
+        "title": "Satisfactory Blueprint Maker",
+        "width": 1360,
+        "height": 880,
+        "minWidth": 960,
+        "minHeight": 680,
+        "resizable": true,
+        "backgroundColor": "#2c2c2c"
+      }
+    ],
+    "security": {
+      "csp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis"],
+    "icon": [
+      "icons/icon.png",
+      "icons/icon.ico"
+    ],
+    "resources": [
+      "../resources/**/*"
+    ]
+  }
+}
